@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>برای عشق زندگیم</title>
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background-color: #241520;
+      background-image: url("lily-bg.jpg");
+      background-repeat: repeat;
+      background-size: 140px 140px;
+      color: #f6f3fb;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      position: relative;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: rgba(18, 11, 17, 0.72);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .card {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 540px;
+      background: rgba(27, 23, 36, 0.94);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 182, 213, 0.2);
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .stage-content {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      animation: fadeIn 0.35s ease;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .step-tag {
+      font-size: 0.8rem;
+      color: #f29ec4;
+      letter-spacing: 0.3px;
+    }
+    h2 {
+      margin: 0;
+      font-size: 1.3rem;
+      line-height: 1.5;
+    }
+    .photo-box {
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 182, 213, 0.16);
+      max-height: 270px;
+    }
+    .photo-box img {
+      width: 100%;
+      height: 270px;
+      object-fit: cover;
+      display: block;
+    }
+    .audio-wrap {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(242, 158, 196, 0.28);
+      border-radius: 14px;
+      padding: 8px 10px;
+    }
+    .audio-wrap audio {
+      width: 100%;
+      display: block;
+      height: 38px;
+    }
+    .note {
+      background: rgba(255, 255, 255, 0.03);
+      border-right: 3px solid #f29ec4;
+      padding: 14px 16px;
+      border-radius: 12px;
+      line-height: 1.9;
+      font-size: 0.98rem;
+      color: #efeaf7;
+      white-space: pre-line;
+      margin: 0;
+    }
+    .choices {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 2px;
+    }
+    .btn {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 14px;
+      border: 1px solid rgba(242, 158, 196, 0.4);
+      background: #2e2336;
+      color: #fff;
+      font-size: 0.96rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s ease;
+      text-align: center;
+    }
+    .btn:hover {
+      background: #3d2c47;
+      border-color: #f29ec4;
+    }
+    .btn.secondary {
+      background: transparent;
+      border-color: rgba(255, 255, 255, 0.14);
+      color: #cfc8de;
+      font-weight: 500;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div id="stage-content" class="stage-content"></div>
+    <div id="audio-wrap" class="audio-wrap">
+      <audio id="player" src="song.mp3" loop controls playsinline></audio>
+    </div>
+    <div id="choices" class="choices"></div>
+  </div>
+
+  <script>
+    const stages = [
+      {
+        stepLabel: "شروع",
+        title: "هدیه خیلی کوچیک برای عشق زندگیم امیدوارم خوشت بیاد",
+        photo: "start.jpg",
+        photoAlt: "عکس صفحه‌ی شروع",
+        note: "یه جمع کوچیک و آروم از آهنگایی که دوست داری، با حرفای خودمون. آروم و راحت بزن جلو.",
+        options: [
+          { label: "بزن بریم شروع کنیم", next: 1 },
+          { label: "همین الان باز کن", next: 1 }
+        ]
+      },
+      {
+        stepLabel: "مرحله ۱ از ۱۰",
+        title: "تو شدی نورم",
+        photo: "1.jpg",
+        photoAlt: "عکس مرحله تو شدی نورم",
+        note: "جز تو چشمام کسی رو نمیبینه خوشگلم\nخیلی دوست دارم",
+        options: [
+          { label: "بعدی: هیاهو", next: 2 }
+        ]
+      },
+      {
+        stepLabel: "مرحله ۲ از ۱۰",
+        title: "هیاهو",
+        photo: "2.jpg",
+        photoAlt: "عکس مرحله هیاهو",
+        note: "وسط همه‌ی شلوغی‌های دنیا، تو تنها جایی هستی که دلم آروم می‌گیره.",
+        options: [
+          { label: "بعدی: بریم باهم", next: 3 }
+        ]
+      },
+      {
+        stepLabel: "مرحله ۳ از ۱۰",
+        title: "بریم باهم",
+        photo: "3.jpg",
+        photoAlt: "عکس مرحله بریم باهم",
+        note: "هر مسیری باتو هست قشنگ میشه و ادامه دادن و بودن کنار تو هست که قشنگه",
+        options: [
+          { label: "بعدی: اکستاسی", next: 4 }
+        ]
+      },
+      {
+        stepLabel: "مرحله ۴ از ۱۰",
+        title: "اکستاسی",
+        photo: "4.jpg",
+        photoAlt: "عکس مرحله اکستاسی",
+        note: "تو دیگه جون من شدی بدون جونم دیگه زنده نمیمونم\nهمه وجودم",
+        options: [
+          { label: "بعدی: ساقی", next: 5 }
+        ]
+      },
+      {
+        stepLabel: "مرحله ۵ از ۱۰",
+        title: "ساقی",
+        photo: "5.jpg",
+        photoAlt: "عکس مرحله ساقی",
+        note: "روزت مبارک تاج سرم… مرسی که انقدر خانمی و مهربونی و با بودنت همه‌چی رو آروم و قشنگ می‌کنی. تو همون آدمی هستی که کنارش آدم دلش قرصه؛ همیشه همین‌جوری بخند و بمون برام.",
+        options: [
+          { label: "بعدی: Yes I Love You", next: 6 }
+        ]
+      },
+      {
+        stepLabel: "مرحله ۶ از ۱۰",
+        title: "Yes I Love You",
+        photo: "6.jpg",
+        photoAlt: "عکس مرحله Yes I Love You",
+        note: "بی‌بهونه و ساده، همون‌قدر که این آهنگ قشنگه دوستت دارم.",
+        options: [
+          { label: "بعدی: مریض هم", next: 7 }
+        ]
+      },
+      {
+        stepLabel: "مرحله ۷ از ۱۰",
+        title: "مریض هم",
+        photo: "7.jpg",
+        photoAlt: "عکس مرحله مریض هم",
+        note: "توی شلوغی و خستگی هم یه نگاهت همه‌چی رو آروم می‌کنه؛ دلم همیشه پیشته.",
+        options: [
+          { label: "بعدی: هستی", next: 8 }
+        ]
+      },
+      {
+        stepLabel: "مرحله ۸ از ۱۰",
+        title: "هستی",
+        photo: "8.jpg",
+        photoAlt: "عکس مرحله هستی",
+        note: "همین که هستی برام از همه‌چی مهم‌تره؛ بودنت قشنگ‌ترین اتفاق روزامه.",
+        options: [
+          { label: "بعدی: هرچی هم بشه", next: 9 }
+        ]
+      },
+      {
+        stepLabel: "مرحله ۹ از ۱۰",
+        title: "هرچی هم بشه",
+        photo: "9.jpg",
+        photoAlt: "عکس مرحله هرچی هم بشه",
+        note: "هرچی هم بشه کنارتم و پات وایمیستم؛ و اینکه بهترین هست برام و همیشه.",
+        options: [
+          { label: "آخرین مرحله: تو منو داریا", next: 10 }
+        ]
+      },
+      {
+        stepLabel: "مرحله ۱۰ از ۱۰",
+        title: "تو منو داریا",
+        photo: "10.jpg",
+        photoAlt: "عکس مرحله تو منو داریا",
+        note: "تو بهترینی برای من از همه لحاظ عروسک قشنگم",
+        options: [
+          { label: "از اول ببین", next: 0, secondary: true }
+        ]
+      }
+    ];
+
+    const contentEl = document.getElementById("stage-content");
+    const player = document.getElementById("player");
+    const choicesEl = document.getElementById("choices");
+
+    function renderStage(index, shouldPlay = false) {
+      const stage = stages[index];
+
+      contentEl.innerHTML = `
+        <div class="step-tag">${stage.stepLabel}</div>
+        <h2>${stage.title}</h2>
+        <div class="photo-box">
+          <img src="${stage.photo}" alt="${stage.photoAlt}" />
+        </div>
+        <p class="note">${stage.note}</p>
+      `;
+
+      if (shouldPlay && player.paused) {
+        player.play().catch(() => {});
+      }
+
+      choicesEl.innerHTML = "";
+      stage.options.forEach(opt => {
+        const btn = document.createElement("button");
+        btn.className = opt.secondary ? "btn secondary" : "btn";
+        btn.textContent = opt.label;
+        btn.addEventListener("click", () => renderStage(opt.next, true));
+        choicesEl.appendChild(btn);
+      });
+    }
+
+    renderStage(0, false);
+  </script>
+</body>
+</html>
